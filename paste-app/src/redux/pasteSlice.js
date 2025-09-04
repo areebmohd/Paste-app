@@ -14,7 +14,7 @@ export const pasteSlice = createSlice({
       state.pastes.push(paste);
       localStorage.setItem("pastes", JSON.stringify(state.pastes));
     },
-    updateToPastes: (state, action) => {
+    updateToPaste: (state, action) => {
       const paste = action.payload;
       const index = state.pastes.findIndex((item) => item.id === paste.id);
       if (index >= 0) {

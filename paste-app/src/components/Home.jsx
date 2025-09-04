@@ -1,16 +1,29 @@
 import React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { addToPastes, updateToPaste } from "../redux/pasteSlice";
 import toast from "react-hot-toast";
 
-const Home = () => {
+const Home = ({ viewPaste, setViewPaste }) => {
   const [title, setTitle] = useState("");
   const [value, setValue] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const pasteId = searchParams.get("pasteId");
   const dispatch = useDispatch();
+  const allPastes = useSelector((state) => state.paste.pastes);
+  const msg = document.getElementById("msg");
+
+  useEffect(() => {
+    if (pasteId) {
+      const paste = allPastes.find((p) => p.id === pasteId);
+      if (paste) {
+        setTitle(paste.title);
+        setValue(paste.content);
+      }
+    }
+  }, [pasteId]);
 
   function createPaste() {
     const paste = {
@@ -20,11 +33,16 @@ const Home = () => {
       createdAt: new Date().toISOString(),
     };
 
-    if (pasteId) {
-      dispatch(updateToPastes(paste));
+    if (viewPaste) {
+      setViewPaste(false);
+    } else if (pasteId) {
+      dispatch(updateToPaste(paste));
+      msg.textContent = "Paste updated succesfully";
+      setTimeout(() => {
+        msg.textContent = "";
+      }, 2000);
     } else {
       dispatch(addToPastes(paste));
-      let msg = document.getElementById("msg")
       msg.textContent = "Paste added succesfully";
       setTimeout(() => {
         msg.textContent = "";
@@ -47,13 +65,14 @@ const Home = () => {
             setTitle(e.target.value);
           }}
           class="bg-black p-2 px-4 rounded-2xl outline-0 w-[70%]"
+          disabled={viewPaste ? true : false}
         />
 
         <button
           onClick={() => createPaste()}
-          class="px-4 py-2 rounded-4xl text-white bg-blue-600"
+          className="px-4 py-2 rounded-4xl text-white bg-blue-600"
         >
-          {pasteId ? "Update paste" : "Create paste"}
+          {viewPaste ? "Back" : pasteId ? "Update paste" : "Create paste"}
         </button>
       </div>
       <textarea
@@ -64,6 +83,7 @@ const Home = () => {
         rows={20}
         value={value}
         placeholder="Enter Content"
+        disabled={viewPaste ? true : false}
       ></textarea>
       <div id="msg"></div>
     </div>

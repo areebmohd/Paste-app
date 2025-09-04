@@ -2,33 +2,45 @@ import React from "react";
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { removeFromPastes } from "../redux/pasteSlice";
+import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
-const Pastes = () => {
+const Pastes = ({ viewPaste, setViewPaste }) => {
   const pastes = useSelector((state) => state.paste.pastes);
   const [searchTerm, setSearchTerm] = useState("");
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const filteredData = pastes.filter((paste) =>
     paste.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   function handleDelete(pasteId) {
-    dispatch(removeFromPastes(pasteId))
-    let msg = document.getElementById("msg")
-      msg.textContent = "Paste deleted succesfully";
-      setTimeout(() => {
-        msg.textContent = "";
-      }, 2000);
-  };
+    dispatch(removeFromPastes(pasteId));
+    let msg = document.getElementById("msg");
+    msg.textContent = "Paste deleted succesfully";
+    setTimeout(() => {
+      msg.textContent = "";
+    }, 2000);
+  }
 
-   function handleCopy(pasteContent) {
-    navigator.clipboard.writeText(pasteContent)
-    let msg = document.getElementById("msg")
-      msg.textContent = "Paste copied succesfully";
-      setTimeout(() => {
-        msg.textContent = "";
-      }, 2000);
-  };
+  function handleCopy(pasteContent) {
+    navigator.clipboard.writeText(pasteContent);
+    let msg = document.getElementById("msg");
+    msg.textContent = "Paste copied succesfully";
+    setTimeout(() => {
+      msg.textContent = "";
+    }, 2000);
+  }
+
+  function handleShare(pasteId) {
+    navigator.clipboard.writeText(`http://localhost:5173/?pasteId=${pasteId}`);
+    let msg = document.getElementById("msg");
+    msg.textContent = "Link copied succesfully";
+    setTimeout(() => {
+      msg.textContent = "";
+    }, 2000);
+  }
 
   return (
     <div>
@@ -45,17 +57,41 @@ const Pastes = () => {
         {filteredData.length > 0
           ? filteredData.map((paste) => {
               return (
-                <div className='flex flex-col items-center gap-3 rounded-2xl bg-black p-5 pt-3'>
-                  <div className='flex flex-row justify-between w-[100%] px-3'>
+                <div className="flex flex-col items-center gap-3 rounded-2xl bg-black p-5 pt-3">
+                  <div className="flex flex-row justify-between w-[100%] px-3">
                     <div>{paste.title}</div>
                     <div>{paste.createdAt.slice(0, 10)}</div>
                   </div>
-                  <div className='flex items-center gap-3'>
-                    <button className="btn">Edit</button>
-                    <button className="btn">View</button>
-                    <button className="btn" onClick={()=> handleDelete(paste?.id)}>Delete</button>
-                    <button className="btn" onClick={() => handleCopy(paste?.content)}>Copy</button>
-                    <button className="btn">Share</button>
+                  <div className="flex items-center gap-3">
+                    <button className="btn">
+                      <Link to={`/?pasteId=${paste?.id}`}>Edit</Link>
+                    </button>
+                    <button className="btn">
+                      <Link
+                        to={`/?pasteId=${paste?.id}`}
+                        onClick={() => setViewPaste(true)}
+                      >
+                        View
+                      </Link>
+                    </button>
+                    <button
+                      className="btn"
+                      onClick={() => handleDelete(paste?.id)}
+                    >
+                      Delete
+                    </button>
+                    <button
+                      className="btn"
+                      onClick={() => handleCopy(paste?.content)}
+                    >
+                      Copy
+                    </button>
+                    <button
+                      className="btn"
+                      onClick={() => handleShare(paste?.id)}
+                    >
+                      Share
+                    </button>
                   </div>
                 </div>
               );
